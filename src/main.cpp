@@ -26,6 +26,7 @@ void moveBackward(int speed);
 void turnLeft(int speed);
 void turnRight(int speed);
 void stop();
+int validateSpeed(int speed);
 
 void setup() {
     Serial.begin(9600);
@@ -46,6 +47,13 @@ void loop() {
 
 }
 
+int validateSpeed(int speed)
+{
+    if (speed > 255) { return 255; }
+    if (speed <= 0) { return 0; }
+    return speed;
+}
+
 void stop()
 {
     analogWrite(ENA, 0);
@@ -60,11 +68,7 @@ void stop()
 
 void moveForward(int speed) 
 {
-    if (speed > 255) { speed = 255; }
-    if (speed <= 0) { 
-        stop();
-        return; 
-    }
+    speed = validateSpeed(speed);
     stop();
     digitalWrite(IN1, HIGH);
     digitalWrite(IN2, LOW);
@@ -77,11 +81,7 @@ void moveForward(int speed)
 
 void moveBackward(int speed)
 {
-    if (speed > 255) { speed = 255; }
-    if (speed <= 0) {
-        stop();
-        return;
-    }
+    speed = validateSpeed(speed);
     stop();
     digitalWrite(IN1, LOW);
     digitalWrite(IN2, HIGH);
