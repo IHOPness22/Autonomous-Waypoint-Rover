@@ -1,10 +1,10 @@
 #include "Arduino.h"
 
 #define ENA 3 //MotorDriver output (PWM)
-#define IN1 12 //MotorDriver output
-#define IN2 11 //MotorDriver output
-#define IN3 7 //MotorDriver output
-#define IN4 8 //MotorDriver output
+#define IN1 12 //MotorDriver output top-left
+#define IN2 11 //MotorDriver output bottom-left
+#define IN3 7 //MotorDriver output top-right
+#define IN4 8 //MotorDriver output bottom-left
 #define ENB 6 //MotorDriver output (PWM)
 #define SERVO_PIN 9 // Servo output
 #define ECHO_PIN 2 //Ultrasonic input
@@ -60,9 +60,8 @@ void stop()
 
 void moveForward(int speed) 
 {
-    int s = speed;
-    if (s > 255) { s = 255; }
-    if (s <= 0) { 
+    if (speed > 255) { speed = 255; }
+    if (speed <= 0) { 
         stop();
         return; 
     }
@@ -71,7 +70,35 @@ void moveForward(int speed)
     digitalWrite(IN2, LOW);
     digitalWrite(IN3, HIGH);
     digitalWrite(IN4, LOW);
-    analogWrite(ENA, s);
-    analogWrite(ENB, s);
+    analogWrite(ENA, speed);
+    analogWrite(ENB, speed);
     currentState = MotorState::FORWARD;
 }
+
+void moveBackward(int speed)
+{
+    if (speed > 255) { speed = 255; }
+    if (speed <= 0) {
+        stop();
+        return;
+    }
+    stop();
+    digitalWrite(IN1, LOW);
+    digitalWrite(IN2, HIGH);
+    digitalWrite(IN3, LOW);
+    digitalWrite(IN4, HIGH);
+    analogWrite(ENA, speed);
+    analogWrite(ENB, speed);
+    currentState = MotorState::BACKWARD;
+}
+
+void turnLeft(int speed)
+{
+    digitalWrite(IN1, LOW);
+    digitalWrite(IN2, HIGH);
+    digitalWrite(IN3, HIGH);
+    digitalWrite(IN4, LOW);
+    analogWrite(ENA, speed);
+    analogWrite(ENB, speed);
+}
+
