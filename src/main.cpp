@@ -4,7 +4,7 @@
 #define IN1 12 //MotorDriver output top-left
 #define IN2 11 //MotorDriver output bottom-left
 #define IN3 7 //MotorDriver output top-right
-#define IN4 8 //MotorDriver output bottom-left
+#define IN4 8 //MotorDriver output bottom-right
 #define ENB 6 //MotorDriver output (PWM)
 #define SERVO_PIN 9 // Servo output
 #define ECHO_PIN 2 //Ultrasonic input
@@ -21,12 +21,9 @@ enum class MotorState
 
 MotorState currentState = MotorState::STOP;
 
-void moveForward(int speed);
-void moveBackward(int speed);
-void turnLeft(int speed);
-void turnRight(int speed);
 void stop();
 int validateSpeed(int speed);
+void setMovement(MotorState state, int speed);
 
 void setup() {
     Serial.begin(9600);
@@ -62,43 +59,57 @@ void stop()
     digitalWrite(IN2, LOW);
     digitalWrite(IN3, LOW);
     digitalWrite(IN4, LOW);
-
     currentState = MotorState::STOP;
 }
 
-void moveForward(int speed) 
+void setMovement(MotorState state, int speed)
 {
     speed = validateSpeed(speed);
+    if (speed == 0) { 
+        stop();
+        return; 
+    }
     stop();
-    digitalWrite(IN1, HIGH);
-    digitalWrite(IN2, LOW);
-    digitalWrite(IN3, HIGH);
-    digitalWrite(IN4, LOW);
+    
+    switch (state) {
+        case MotorState::STOP:
+        return;
+        
+        case MotorState::FORWARD:
+        digitalWrite(IN1, HIGH);
+        digitalWrite(IN2, LOW);
+        digitalWrite(IN3, HIGH);
+        digitalWrite(IN4, LOW);
+        break;
+
+        case MotorState::BACKWARD:
+        digitalWrite(IN1, LOW);
+        digitalWrite(IN2, HIGH);
+        digitalWrite(IN3, LOW);
+        digitalWrite(IN4, HIGH);
+        break;
+
+        case MotorState::LEFT:
+        digitalWrite(IN1, LOW);
+        digitalWrite(IN2, HIGH);
+        digitalWrite(IN3, HIGH);
+        digitalWrite(IN4, LOW);
+        break;
+
+        case MotorState::RIGHT:
+        digitalWrite(IN1, HIGH);
+        digitalWrite(IN2, LOW);
+        digitalWrite(IN3, LOW);
+        digitalWrite(IN4, HIGH);
+        break;
+
+        default:
+        return;
+
+    }
+
     analogWrite(ENA, speed);
     analogWrite(ENB, speed);
-    currentState = MotorState::FORWARD;
-}
+    currentState = state;
 
-void moveBackward(int speed)
-{
-    speed = validateSpeed(speed);
-    stop();
-    digitalWrite(IN1, LOW);
-    digitalWrite(IN2, HIGH);
-    digitalWrite(IN3, LOW);
-    digitalWrite(IN4, HIGH);
-    analogWrite(ENA, speed);
-    analogWrite(ENB, speed);
-    currentState = MotorState::BACKWARD;
 }
-
-void turnLeft(int speed)
-{
-    digitalWrite(IN1, LOW);
-    digitalWrite(IN2, HIGH);
-    digitalWrite(IN3, HIGH);
-    digitalWrite(IN4, LOW);
-    analogWrite(ENA, speed);
-    analogWrite(ENB, speed);
-}
-
