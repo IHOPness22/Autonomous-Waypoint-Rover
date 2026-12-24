@@ -57,3 +57,21 @@ void stop()
 
     currentState = MotorState::STOP;
 }
+
+void moveForward(int speed) 
+{
+    int s = speed;
+    if (s > 255) { s = 255; }
+    if (s <= 0) { 
+        stop();
+        return; 
+    }
+    stop();
+    digitalWrite(IN1, HIGH);
+    digitalWrite(IN2, LOW);
+    digitalWrite(IN3, HIGH);
+    digitalWrite(IN4, LOW);
+    analogWrite(ENA, s);
+    analogWrite(ENB, s);
+    currentState = MotorState::FORWARD;
+}
