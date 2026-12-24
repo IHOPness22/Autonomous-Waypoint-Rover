@@ -41,7 +41,22 @@ void setup() {
 }
 
 void loop() {
-
+    setMovement(MotorState::FORWARD, 150);
+    delay(2000);
+    stop();
+    delay(1000);
+    setMovement(MotorState::BACKWARD, 150);
+    delay(2000);
+    stop();
+    delay(1000);
+    setMovement(MotorState::LEFT, 150);
+    delay(1000);
+    stop();
+    delay(1000);
+    setMovement(MotorState::RIGHT, 150);
+    delay(1000);
+    stop();
+    delay(1000);
 }
 
 int validateSpeed(int speed)
@@ -74,7 +89,7 @@ void setMovement(MotorState state, int speed)
     switch (state) {
         case MotorState::STOP:
         return;
-        
+
         case MotorState::FORWARD:
         digitalWrite(IN1, HIGH);
         digitalWrite(IN2, LOW);
@@ -90,17 +105,17 @@ void setMovement(MotorState state, int speed)
         break;
 
         case MotorState::LEFT:
-        digitalWrite(IN1, LOW);
-        digitalWrite(IN2, HIGH);
-        digitalWrite(IN3, HIGH);
-        digitalWrite(IN4, LOW);
-        break;
-
-        case MotorState::RIGHT:
         digitalWrite(IN1, HIGH);
         digitalWrite(IN2, LOW);
         digitalWrite(IN3, LOW);
         digitalWrite(IN4, HIGH);
+        break;
+
+        case MotorState::RIGHT:
+        digitalWrite(IN1, LOW);
+        digitalWrite(IN2, HIGH);
+        digitalWrite(IN3, HIGH);
+        digitalWrite(IN4, LOW);
         break;
 
         default:
