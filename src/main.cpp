@@ -45,6 +45,9 @@ void setup() {
 
 void loop() {
     distance = getDistance();
+    if (distance > 25) 
+    { setMovement(MotorState::FORWARD, 155); }
+    else { stop(); }
     Serial.print("Distance: ");
     Serial.println(distance);
     delay(100);
