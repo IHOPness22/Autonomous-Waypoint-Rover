@@ -12,6 +12,8 @@
 #define TRIGGER_PIN 10 //Ultrasonic output
 
 constexpr float CLEARANCE = 30.0f; //centimeters
+int recoveryAttempts = 0;
+constexpr int maximumAttempts = 2;
 float duration, distance, leftDistance, rightDistance;
 
 enum class MotorState
@@ -49,6 +51,12 @@ void setup() {
 }
 
 void loop() {
+    if (recoveryAttempts >= maximumAttempts)
+    {
+        stop();
+        return;
+    }
+
     distance = getDistance();
     if (distance > CLEARANCE) 
     { setMovement(MotorState::FORWARD, 155); }
@@ -65,6 +73,7 @@ void loop() {
             decision = scanSurroundings();
             if (decision == MotorState::BACKWARD)
             {
+                recoveryAttempts++;
                 stop();
                 return;
             }
@@ -73,6 +82,7 @@ void loop() {
         delay(500);
         stop();
     }
+    delay(100);
 }
 
 int validateSpeed(int speed)
