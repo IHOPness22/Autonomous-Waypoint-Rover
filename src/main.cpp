@@ -1,4 +1,5 @@
 #include "Arduino.h"
+#include "Servo.h"
 
 #define ENA 3 //MotorDriver output (PWM)
 #define IN1 12 //MotorDriver output top-left
@@ -10,7 +11,7 @@
 #define ECHO_PIN 2 //Ultrasonic input
 #define TRIGGER_PIN 10 //Ultrasonic output
 
-float duration, distance;
+float duration, distance, leftDistance, rightDistance;
 
 enum class MotorState
 {
@@ -22,11 +23,13 @@ enum class MotorState
 };
 
 MotorState currentState = MotorState::STOP;
+Servo scanner;
 
 void stop();
 int validateSpeed(int speed);
 void setMovement(MotorState state, int speed);
 float getDistance();
+MotorState scanSurroundings();
 
 void setup() {
     Serial.begin(9600);
@@ -40,17 +43,19 @@ void setup() {
     pinMode(ECHO_PIN, INPUT);
     pinMode(TRIGGER_PIN, OUTPUT);
     digitalWrite(TRIGGER_PIN, LOW);
+    scanner.attach(SERVO_PIN);
     stop();
 }
 
 void loop() {
-    distance = getDistance();
+    /*distance = getDistance();
     if (distance > 25) 
     { setMovement(MotorState::FORWARD, 155); }
     else { stop(); }
     Serial.print("Distance: ");
     Serial.println(distance);
-    delay(100);
+    delay(100); */
+    scanSurroundings(); 
 }
 
 int validateSpeed(int speed)
@@ -135,6 +140,26 @@ float getDistance() {
     return (duration * .0343) / 2; //our distance in cm 
     //distance = speed / time;
 }
+
+//test this when you wake up
+MotorState scanSurroundings()
+{
+    scanner.attach(SERVO_PIN);
+    scanner.write(180); //looks to the left 
+    delay(1000);
+    leftDistance = getDistance(); 
+    Serial.print("left Distance: ");
+    Serial.println(leftDistance);
+    scanner.write(0); //looks to the right
+    delay(1000);
+    rightDistance = getDistance();
+    Serial.print("right Distance: ");
+    Serial.println(rightDistance);
+    scanner.write(90);
+    //just a placeholder, will add switch rn
+    return MotorState::STOP; 
+} 
+
 
 //pio run --target upload
 //pio device monitor --baud 9600
