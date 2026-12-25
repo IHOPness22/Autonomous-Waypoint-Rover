@@ -48,14 +48,16 @@ void setup() {
 }
 
 void loop() {
-    /*distance = getDistance();
+    distance = getDistance();
     if (distance > 25) 
     { setMovement(MotorState::FORWARD, 155); }
-    else { stop(); }
-    Serial.print("Distance: ");
-    Serial.println(distance);
-    delay(100); */
-    scanSurroundings(); 
+    else 
+    { 
+        stop(); 
+        setMovement(scanSurroundings(), 150);
+        delay(500);
+    }
+    delay(500);
 }
 
 int validateSpeed(int speed)
@@ -144,7 +146,6 @@ float getDistance() {
 //test this when you wake up
 MotorState scanSurroundings()
 {
-    scanner.attach(SERVO_PIN);
     scanner.write(180); //looks to the left 
     delay(1000);
     leftDistance = getDistance(); 
@@ -157,7 +158,9 @@ MotorState scanSurroundings()
     Serial.println(rightDistance);
     scanner.write(90);
     //just a placeholder, will add switch rn
-    return MotorState::STOP; 
+    if (leftDistance >= 40 && leftDistance >= rightDistance) { return MotorState::LEFT;}
+    else if (rightDistance >= 40) { return MotorState::RIGHT;}
+    else { return MotorState::BACKWARD;}
 } 
 
 
