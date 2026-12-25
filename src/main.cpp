@@ -11,6 +11,7 @@
 #define ECHO_PIN 2 //Ultrasonic input
 #define TRIGGER_PIN 10 //Ultrasonic output
 
+constexpr float CLEARANCE = 30.0f; //centimeters
 float duration, distance, leftDistance, rightDistance;
 
 enum class MotorState
@@ -49,15 +50,16 @@ void setup() {
 
 void loop() {
     distance = getDistance();
-    if (distance > 25) 
+    if (distance > CLEARANCE) 
     { setMovement(MotorState::FORWARD, 155); }
     else 
     { 
-        stop(); 
+        stop();
+        delay(500); 
         setMovement(scanSurroundings(), 150);
         delay(500);
+        stop();
     }
-    delay(500);
 }
 
 int validateSpeed(int speed)
@@ -158,8 +160,8 @@ MotorState scanSurroundings()
     Serial.println(rightDistance);
     scanner.write(90);
     //just a placeholder, will add switch rn
-    if (leftDistance >= 40 && leftDistance >= rightDistance) { return MotorState::LEFT;}
-    else if (rightDistance >= 40) { return MotorState::RIGHT;}
+    if (leftDistance >= CLEARANCE && leftDistance >= rightDistance) { return MotorState::LEFT;}
+    else if (rightDistance >= CLEARANCE) { return MotorState::RIGHT;}
     else { return MotorState::BACKWARD;}
 } 
 
