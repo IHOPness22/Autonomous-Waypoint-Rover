@@ -10,6 +10,8 @@
 #define ECHO_PIN 2 //Ultrasonic input
 #define TRIGGER_PIN 10 //Ultrasonic output
 
+float duration, distance;
+
 enum class MotorState
 {
     STOP,
@@ -24,6 +26,7 @@ MotorState currentState = MotorState::STOP;
 void stop();
 int validateSpeed(int speed);
 void setMovement(MotorState state, int speed);
+float getDistance();
 
 void setup() {
     Serial.begin(9600);
@@ -41,22 +44,10 @@ void setup() {
 }
 
 void loop() {
-    setMovement(MotorState::FORWARD, 150);
-    delay(2000);
-    stop();
-    delay(1000);
-    setMovement(MotorState::BACKWARD, 150);
-    delay(2000);
-    stop();
-    delay(1000);
-    setMovement(MotorState::LEFT, 150);
-    delay(1000);
-    stop();
-    delay(1000);
-    setMovement(MotorState::RIGHT, 150);
-    delay(1000);
-    stop();
-    delay(1000);
+    distance = getDistance();
+    Serial.print("Distance: ");
+    Serial.println(distance);
+    delay(100);
 }
 
 int validateSpeed(int speed)
@@ -128,3 +119,19 @@ void setMovement(MotorState state, int speed)
     currentState = state;
 
 }
+
+
+float getDistance() {
+    digitalWrite(TRIGGER_PIN, LOW);
+    delayMicroseconds(10);
+    digitalWrite(TRIGGER_PIN, HIGH); //send a nut
+    delayMicroseconds(20);
+    digitalWrite(TRIGGER_PIN, LOW);
+    duration = pulseIn(ECHO_PIN, HIGH);
+    distance = (duration * .0343) / 2;
+    return (duration * .0343) / 2; //our distance in cm 
+    //distance = speed / time;
+}
+
+//pio run --target upload
+//pio device monitor --baud 9600
