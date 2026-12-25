@@ -56,7 +56,20 @@ void loop() {
     { 
         stop();
         delay(500); 
-        setMovement(scanSurroundings(), 150);
+        MotorState decision = scanSurroundings();
+        if (decision == MotorState::BACKWARD)
+        {
+            setMovement(MotorState::BACKWARD, 150);
+            delay(500);
+            stop();
+            decision = scanSurroundings();
+            if (decision == MotorState::BACKWARD)
+            {
+                stop();
+                return;
+            }
+        }
+        setMovement(decision, 150);
         delay(500);
         stop();
     }
