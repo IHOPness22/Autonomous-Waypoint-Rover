@@ -12,6 +12,7 @@
 #define TRIGGER_PIN 10 //Ultrasonic output
 
 constexpr float CLEARANCE = 30.0f; //centimeters
+constexpr unsigned long ECHO_TIMEOUT_US = 25000UL; //microseconds
 int recoveryAttempts = 0;
 int escapeAttempts = 0;
 constexpr int maximumAttempts = 2;
@@ -59,6 +60,8 @@ void setup() {
     pinMode(TRIGGER_PIN, OUTPUT);
     digitalWrite(TRIGGER_PIN, LOW);
     scanner.attach(SERVO_PIN);
+    scanner.write(90);
+    delay(200);
     stop();
 }
 
@@ -68,6 +71,12 @@ void loop() {
     {
         case NavigationState::EXPLORING:
         distance = getDistance();
+        if (distance < 0)
+        {
+            stop();
+            navigationState = NavigationState::FAULT;
+            return;
+        }
         if (distance > CLEARANCE) 
         { 
             recoveryAttempts = 0;
@@ -76,7 +85,7 @@ void loop() {
             stop();
             navigationState = NavigationState::AVOIDING;
         }
-        delay(500);
+        delay(100);
         break;
 
         case NavigationState::AVOIDING:
@@ -86,6 +95,11 @@ void loop() {
         MotorState decision = scanSurroundings();
         if (decision == MotorState::BACKWARD)
         { navigationState = NavigationState::RECOVERING; }
+        else if (decision == MotorState.STOP)
+        {
+            stop();
+            navigationState = NavigationState::FAULT;
+        }
         else { 
             setMovement(decision, 150);
             delay(500);
@@ -117,6 +131,11 @@ void loop() {
             delay(200);
             stop();
             distance = getDistance();
+            if (distance < 0)
+            {
+                navigationState = NavigationState::FAULT;
+                return;
+            }
             if (distance > CLEARANCE)
             { 
                 escapeAttempts = 0;
@@ -175,7 +194,13 @@ void setMovement(MotorState state, int speed)
         stop();
         return; 
     }
-    stop();
+    if (state == currentState)
+    { 
+        analogWrite(ENA, speed);
+        analogWrite(ENB, speed);
+        return; 
+    }
+    
     
     switch (state) {
         case MotorState::STOP:
@@ -227,7 +252,8 @@ float getDistance() {
     digitalWrite(TRIGGER_PIN, HIGH); //send a nut
     delayMicroseconds(20);
     digitalWrite(TRIGGER_PIN, LOW);
-    duration = pulseIn(ECHO_PIN, HIGH);
+    duration = pulseIn(ECHO_PIN, HIGH, ECHO_TIMEOUT_US);
+    if (duration == 0) { return -1.0f; }
     distance = (duration * .0343) / 2;
     return (duration * .0343) / 2; //our distance in cm 
     //distance = speed / time;
@@ -247,6 +273,9 @@ MotorState scanSurroundings()
     Serial.print("right Distance: ");
     Serial.println(rightDistance);
     scanner.write(90);
+    delay(200);
+    if (leftDistance < 0 || rightDistance < 0)
+    { return MotorState::STOP; }
     //just a placeholder, will add switch rn
     if (leftDistance >= CLEARANCE && leftDistance >= rightDistance) { return MotorState::LEFT;}
     else if (rightDistance >= CLEARANCE) { return MotorState::RIGHT;}
