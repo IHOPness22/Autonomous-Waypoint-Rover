@@ -13,11 +13,13 @@
 
 constexpr float CLEARANCE = 30.0f; //centimeters
 constexpr unsigned long ECHO_TIMEOUT_US = 25000UL; //microseconds
+constexpr unsigned long REVERSE_DURATION_MS = 400;
+constexpr unsigned long TURN_DURATION_MS = 500;
 int recoveryAttempts = 0;
 int escapeAttempts = 0;
 constexpr int maximumAttempts = 2;
 constexpr int maximumEscapes = 5;
-float duration, distance, leftDistance, rightDistance;
+float duration, distance, leftDistance, rightDistance, frontDistance;
 
 enum class MotorState
 {
@@ -71,10 +73,13 @@ void loop() {
     {
         case NavigationState::EXPLORING:
         distance = getDistance();
+        Serial.print("Front distance: ");
+        Serial.println(distance);
         if (distance < 0)
         {
             stop();
-            navigationState = NavigationState::FAULT;
+            Serial.println("No echo - retrying");
+            delay(100);
             return;
         }
         if (distance > CLEARANCE) 
@@ -95,11 +100,11 @@ void loop() {
         MotorState decision = scanSurroundings();
         if (decision == MotorState::BACKWARD)
         { navigationState = NavigationState::RECOVERING; }
-        else if (decision == MotorState.STOP)
+        /*else if (decision == MotorState::STOP)
         {
             stop();
-            navigationState = NavigationState::FAULT;
-        }
+            delay(500);        
+        } */
         else { 
             setMovement(decision, 150);
             delay(500);
@@ -117,7 +122,7 @@ void loop() {
                navigationState = NavigationState::ESCAPING; 
             } else {
                 setMovement(MotorState::BACKWARD, 150);
-                delay(200);
+                delay(REVERSE_DURATION_MS);
                 recoveryAttempts++;
                 stop();
                 navigationState = NavigationState::AVOIDING;
@@ -253,7 +258,7 @@ float getDistance() {
     delayMicroseconds(20);
     digitalWrite(TRIGGER_PIN, LOW);
     duration = pulseIn(ECHO_PIN, HIGH, ECHO_TIMEOUT_US);
-    if (duration == 0) { return -1.0f; }
+    if (duration == 0) { return 400.0f; }
     distance = (duration * .0343) / 2;
     return (duration * .0343) / 2; //our distance in cm 
     //distance = speed / time;
@@ -274,8 +279,6 @@ MotorState scanSurroundings()
     Serial.println(rightDistance);
     scanner.write(90);
     delay(200);
-    if (leftDistance < 0 || rightDistance < 0)
-    { return MotorState::STOP; }
     //just a placeholder, will add switch rn
     if (leftDistance >= CLEARANCE && leftDistance >= rightDistance) { return MotorState::LEFT;}
     else if (rightDistance >= CLEARANCE) { return MotorState::RIGHT;}
