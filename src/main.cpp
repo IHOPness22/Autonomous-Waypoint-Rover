@@ -72,7 +72,25 @@ void loop() {
             stop();
             navigationState = NavigationState::AVOIDING;
         }
+        delay(500);
         break;
+
+        case NavigationState::AVOIDING:
+        {
+        stop();
+        delay(500);
+        MotorState decision = scanSurroundings();
+        if (decision == MotorState::BACKWARD)
+        { navigationState = NavigationState::RECOVERING; }
+        else { 
+            setMovement(decision, 150);
+            delay(500);
+            stop();
+            navigationState = NavigationState::EXPLORING;
+        }
+        break;
+        }
+
     }
 
 
