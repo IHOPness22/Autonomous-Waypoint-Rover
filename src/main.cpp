@@ -69,7 +69,9 @@ void loop() {
         case NavigationState::EXPLORING:
         distance = getDistance();
         if (distance > CLEARANCE) 
-        { setMovement(MotorState::FORWARD, 155); }
+        { 
+            recoveryAttempts = 0;
+            setMovement(MotorState::FORWARD, 155); }
         else {
             stop();
             navigationState = NavigationState::AVOIDING;
@@ -88,7 +90,6 @@ void loop() {
             setMovement(decision, 150);
             delay(500);
             stop();
-            recoveryAttempts = 0;
             navigationState = NavigationState::EXPLORING;
         }
         break;
@@ -147,7 +148,6 @@ void loop() {
         break;
 
     }
-    delay(100);
 }
 
 int validateSpeed(int speed)
