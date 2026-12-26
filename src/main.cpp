@@ -91,6 +91,23 @@ void loop() {
         break;
         }
 
+        case NavigationState::RECOVERING:
+        {
+            if (recoveryAttempts >= maximumAttempts)
+            {
+               stop(); 
+               recoveryAttempts = 0;
+               navigationState = NavigationState::ESCAPING; 
+            } else {
+                setMovement(MotorState::BACKWARD, 150);
+                delay(200);
+                recoveryAttempts++;
+                stop();
+                navigationState = NavigationState::AVOIDING;
+            }
+            break;
+        }
+
     }
 
 
