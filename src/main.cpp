@@ -25,7 +25,17 @@ enum class MotorState
     RIGHT
 };
 
+enum class NavigationState 
+{
+    EXPLORING,
+    AVOIDING,
+    RECOVERING,
+    ESCAPING,
+    FAULT
+};
+
 MotorState currentState = MotorState::STOP;
+NavigationState navigationState = NavigationState::EXPLORING;
 Servo scanner;
 
 void stop();
