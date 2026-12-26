@@ -13,7 +13,9 @@
 
 constexpr float CLEARANCE = 30.0f; //centimeters
 int recoveryAttempts = 0;
+int escapeAttempts = 0;
 constexpr int maximumAttempts = 2;
+constexpr int maximumEscapes = 5;
 float duration, distance, leftDistance, rightDistance;
 
 enum class MotorState
@@ -86,6 +88,7 @@ void loop() {
             setMovement(decision, 150);
             delay(500);
             stop();
+            recoveryAttempts = 0;
             navigationState = NavigationState::EXPLORING;
         }
         break;
@@ -96,7 +99,6 @@ void loop() {
             if (recoveryAttempts >= maximumAttempts)
             {
                stop(); 
-               recoveryAttempts = 0;
                navigationState = NavigationState::ESCAPING; 
             } else {
                 setMovement(MotorState::BACKWARD, 150);
@@ -108,42 +110,42 @@ void loop() {
             break;
         }
 
-    }
-
-
-
-
-
-    if (recoveryAttempts >= maximumAttempts)
-    {
-        stop();
-        return;
-    }
-
-    distance = getDistance();
-    if (distance > CLEARANCE) 
-    { setMovement(MotorState::FORWARD, 155); }
-    else 
-    { 
-        stop();
-        delay(500); 
-        MotorState decision = scanSurroundings();
-        if (decision == MotorState::BACKWARD)
+        case NavigationState::ESCAPING:
         {
-            setMovement(MotorState::BACKWARD, 150);
-            delay(500);
+            setMovement(MotorState::RIGHT, 150);
+            delay(200);
             stop();
-            decision = scanSurroundings();
-            if (decision == MotorState::BACKWARD)
-            {
-                recoveryAttempts++;
-                stop();
-                return;
+            distance = getDistance();
+            if (distance > CLEARANCE)
+            { 
+                escapeAttempts = 0;
+                recoveryAttempts = 0;
+                navigationState = NavigationState::EXPLORING;
             }
+            else {
+            escapeAttempts++;
+            if (escapeAttempts >= maximumEscapes)
+            { navigationState = NavigationState::FAULT; }
+            }
+            break;
         }
-        setMovement(decision, 150);
-        delay(500);
+
+        case NavigationState::FAULT:
+        {
+            static bool faultReported = false;
+            stop();
+            if (!faultReported) {
+            Serial.print("Failure: requires manual intervention!");
+            faultReported = true;
+            }
+            break;
+        }
+
+        default:
         stop();
+        navigationState = NavigationState::FAULT;
+        break;
+
     }
     delay(100);
 }
