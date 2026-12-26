@@ -61,6 +61,24 @@ void setup() {
 }
 
 void loop() {
+    
+    switch (navigationState)
+    {
+        case NavigationState::EXPLORING:
+        distance = getDistance();
+        if (distance > CLEARANCE) 
+        { setMovement(MotorState::FORWARD, 155); }
+        else {
+            stop();
+            navigationState = NavigationState::AVOIDING;
+        }
+        break;
+    }
+
+
+
+
+
     if (recoveryAttempts >= maximumAttempts)
     {
         stop();
