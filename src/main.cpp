@@ -190,7 +190,7 @@ void stop()
 void setMovement(MotorState state, int speed)
 {
     speed = validateSpeed(speed);
-    if (speed == 0) { 
+    if (speed == 0 || state == MotorState::STOP) { 
         stop();
         return; 
     }
