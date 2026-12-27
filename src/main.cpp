@@ -230,6 +230,11 @@ void setMovement(MotorState state, int speed)
         analogWrite(ENB, speed);
         return; 
     }
+    if (currentState != MotorState::STOP)
+    {
+        stop();
+        delay(50);
+    }
     
     
     switch (state) {
