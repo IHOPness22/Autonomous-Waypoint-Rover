@@ -15,16 +15,16 @@ constexpr float CLEARANCE = 30.0f; //centimeters
 constexpr unsigned long ECHO_TIMEOUT_US = 25000UL; //microseconds
 constexpr unsigned long MAX_FORWARD_DURATION_MS = 5000UL;
 constexpr unsigned long UNSTUCK_TURN_DURATION_MS = 200UL;
+constexpr unsigned long RECOVERY_RESET_MS = 2000UL;
 constexpr unsigned long REVERSE_DURATION_MS = 400;
 constexpr unsigned long TURN_DURATION_MS = 500;
 int recoveryAttempts = 0;
 int escapeAttempts = 0;
 constexpr int maximumAttempts = 2;
 constexpr int maximumEscapes = 5;
-unsigned long duration;
+constexpr int MAX_SENSOR_ATTEMPTS = 3;
 unsigned long forwardStartTime = 0;
 unsigned long forwardElapsedTime = 0; 
-float distance, leftDistance, rightDistance, frontDistance;
 
 enum class MotorState
 {
@@ -78,7 +78,8 @@ void loop() {
     switch (navigationState)
     {
         case NavigationState::EXPLORING:
-        distance = getDistance();
+        {
+        float distance = getDistance();
         Serial.print("Front distance: ");
         Serial.println(distance);
         if (distance < 0)
@@ -90,9 +91,10 @@ void loop() {
         }
         if (distance > CLEARANCE) 
         { 
-            recoveryAttempts = 0;
             setMovement(MotorState::FORWARD, 155); 
             forwardElapsedTime = millis() - forwardStartTime;
+            if (forwardElapsedTime >= RECOVERY_RESET_MS)
+            { recoveryAttempts = 0;}
             if (forwardElapsedTime >= MAX_FORWARD_DURATION_MS)
             { 
                 stop();
@@ -105,6 +107,7 @@ void loop() {
         }
         delay(100);
         break;
+        }
 
         case NavigationState::AVOIDING:
         {
@@ -147,11 +150,12 @@ void loop() {
             setMovement(MotorState::RIGHT, 150);
             delay(200);
             stop();
-            distance = getDistance();
+            float distance = getDistance();
             if (distance < 0)
             {
-                navigationState = NavigationState::FAULT;
-                return;
+                stop();
+                navigationState = NavigationState::AVOIDING;
+                break;
             }
             if (distance > CLEARANCE)
             { 
@@ -283,16 +287,22 @@ void setMovement(MotorState state, int speed)
 
 
 float getDistance() {
+    int attempts = 0;
+    while (attempts < MAX_SENSOR_ATTEMPTS) {
     digitalWrite(TRIGGER_PIN, LOW);
     delayMicroseconds(10);
     digitalWrite(TRIGGER_PIN, HIGH); //send a nut
     delayMicroseconds(20);
     digitalWrite(TRIGGER_PIN, LOW);
-    duration = pulseIn(ECHO_PIN, HIGH, ECHO_TIMEOUT_US);
-    if (duration == 0) { return 400.0f; }
-    distance = (duration * .0343) / 2;
-    return (duration * .0343) / 2; //our distance in cm 
-    //distance = speed / time;
+    unsigned long duration = pulseIn(ECHO_PIN, HIGH, ECHO_TIMEOUT_US);
+    if (duration > 0) {
+        return (duration * 0.0343f) / 2.0f;
+    } else {
+        attempts++;
+        delay(60);
+    }
+    }
+    return -1.0f;
 }
 
 //test this when you wake up
@@ -300,20 +310,19 @@ MotorState scanSurroundings()
 {
     scanner.write(180); //looks to the left 
     delay(1000);
-    leftDistance = getDistance(); 
+    float leftDistance = getDistance(); 
     Serial.print("left Distance: ");
     Serial.println(leftDistance);
     scanner.write(0); //looks to the right
     delay(1000);
-    rightDistance = getDistance();
+    float rightDistance = getDistance();
     Serial.print("right Distance: ");
     Serial.println(rightDistance);
     scanner.write(90);
     delay(500);
-    frontDistance = getDistance();
+    float frontDistance = getDistance();
     Serial.print("Front Distance: ");
     Serial.println(frontDistance);
-    delay(1000);
     float allDistances[3] = {
         leftDistance,
         rightDistance,
@@ -324,7 +333,9 @@ MotorState scanSurroundings()
         if (num > maximum_num) 
         { maximum_num = num; }
     }
-    if (maximum_num <= CLEARANCE) { return MotorState::BACKWARD;}
+    if (maximum_num <= 0) { return MotorState::STOP;}
+
+    if (maximum_num <= CLEARANCE) { return MotorState::BACKWARD;} 
     else if (maximum_num == frontDistance) { return MotorState::FORWARD;}
     else if (maximum_num == leftDistance ) { return MotorState::LEFT;}
     else if (maximum_num == rightDistance) { return MotorState::RIGHT;}
