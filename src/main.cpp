@@ -42,6 +42,9 @@ constexpr float BACKWARD_VELOCITY = 30.0f;
 constexpr float LEFT_ANGULAR_VELOCITY = 180.0f;
 constexpr float RIGHT_ANGULAR_VELOCITY = 180.0f;
 
+constexpr float WAYPOINT_TOLERANCE = 10.0f;
+constexpr float HEADING_TOLERANCE = 5.0f;
+
 
 enum class MotorState
 {
@@ -415,6 +418,14 @@ void updateOdometry()
     else if (currentState == MotorState::BACKWARD) { updatePosition(-BACKWARD_VELOCITY*elapsedTime); }
     movementStartTime = currentTime;
 }
+
+
+bool waypointReached()
+{
+    return (distanceToWaypoint() <= WAYPOINT_TOLERANCE);
+}
+
+MotorState waypointDirection() 
 
 
 //pio run --target upload
