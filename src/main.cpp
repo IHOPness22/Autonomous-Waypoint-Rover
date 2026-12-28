@@ -1,5 +1,6 @@
 #include "Arduino.h"
 #include "Servo.h"
+#include "math.h"
 
 #define ENA 3 //MotorDriver output (PWM)
 #define IN1 12 //MotorDriver output top-left
@@ -25,6 +26,14 @@ constexpr int maximumEscapes = 5;
 constexpr int MAX_SENSOR_ATTEMPTS = 3;
 unsigned long forwardStartTime = 0;
 unsigned long forwardElapsedTime = 0; 
+
+//waypoint navigation
+float currentX = 0;
+float currentY = 0;
+float currentHeading = 0;
+float targetX = 100;
+float targetY = 60;
+
 
 enum class MotorState
 {
@@ -341,6 +350,40 @@ MotorState scanSurroundings()
     else if (maximum_num == rightDistance) { return MotorState::RIGHT;}
     else { return MotorState::STOP; }
 } 
+
+
+//waypoint navigation functions
+float distanceToWaypoint()
+{
+    float distanceX = (targetX - currentX) * (tergetX - currentX);
+    float distanceY = (targetY - currentY) * (targetY - currentY);
+    return sqrtf(distanceX+distanceY);
+}
+
+
+float headingToWaypoint()
+{
+    float distanceX = targetX - currentX;
+    float distanceY = targetY - currentY;
+    float total = atan2f(distanceY, distanceX);
+    return ((total * 180) / PI);
+}
+
+
+float headingError()
+{
+    float error = headingToWaypoint() - currentHeading;
+    if (error >= 180) { error -= 360;}
+    else if (error <= -180) { error += 360; }
+    return error;
+}
+
+void updatePosition(float displacement) 
+{
+    currentHeading = ((currentHeading * PI) / 180);
+    currentX = currentX + displacement
+}
+
 
 
 //pio run --target upload
