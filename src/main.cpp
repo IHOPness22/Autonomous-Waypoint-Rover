@@ -34,6 +34,14 @@ float currentHeading = 0;
 float targetX = 100;
 float targetY = 60;
 
+unsigned long movementStartTime = 0;
+
+//still need to calibrate these measurements
+constexpr float FORWARD_VELOCITY = 30.0f;
+constexpr float BACKWARD_VELOCITY = 30.0f;
+constexpr float LEFT_ANGULAR_VELOCITY = 180.0f;
+constexpr float RIGHT_ANGULAR_VELOCITY = 180.0f;
+
 
 enum class MotorState
 {
@@ -290,6 +298,7 @@ void setMovement(MotorState state, int speed)
 
     analogWrite(ENA, speed);
     analogWrite(ENB, speed);
+    movementStartTime = millis();
     currentState = state;
 
 }
@@ -380,10 +389,30 @@ float headingError()
 
 void updatePosition(float displacement) 
 {
-    currentHeading = ((currentHeading * PI) / 180);
-    currentX = currentX + displacement
+    float headingRadians = ((currentHeading * PI) / 180);
+    currentX = currentX + displacement*cosf(headingRadians);
+    currentY = currentY + displacement*sinf(headingRadians);
 }
 
+
+void updateHeading(float rotation)
+{
+    currentHeading = currentHeading + rotation;
+    while (currentHeading < -180) { currentHeading += 360; }
+    while (currentHeading > 180) { currentHeading -= 360; }
+}
+
+
+void updateOdometry()
+{
+    unsigned long currentTime = millis();
+    float elapsedTime =  (currentTime - movementStartTime) / 1000.0f;
+    if (currentState == MotorState::FORWARD) { updatePosition(FORWARD_VELOCITY*elapsedTime); }
+    else if (currentState == MotorState::RIGHT) { updateHeading(-RIGHT_ANGULAR_VELOCITY*elapsedTime);}
+    else if (currentState == MotorState::LEFT) { updateHeading(LEFT_ANGULAR_VELOCITY*elapsedTime);}
+    else if (currentState == MotorState::BACKWARD) { updatePosition(-BACKWARD_VELOCITY*elapsedTime); }
+    movementStartTime = currentTime;
+}
 
 
 //pio run --target upload
