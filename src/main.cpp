@@ -45,6 +45,10 @@ constexpr float RIGHT_ANGULAR_VELOCITY = 180.0f;
 constexpr float WAYPOINT_TOLERANCE = 10.0f;
 constexpr float HEADING_TOLERANCE = 5.0f;
 
+constexpr float DETOUR_DISTANCE = 40.0f;
+float detourStartX = 0.0f;
+float detourStartY = 0.0f;
+
 
 enum class MotorState
 {
@@ -63,7 +67,8 @@ enum class NavigationState
     ESCAPING,
     UNSTUCK,
     FAULT.
-    ARRIVED
+    ARRIVED,
+    DETOURING
 };
 
 MotorState currentState = MotorState::STOP;
@@ -455,6 +460,13 @@ MotorState waypointDirection()
     if (headingError() > HEADING_TOLERANCE) { return MotorState::LEFT;}
     else if (headingError() < -HEADING_TOLERANCE) { return MotorState::RIGHT;}
     else { return MotorState::FORWARD; }
+}
+
+float distancefromDetourStart()
+{
+    float newX = (currentX - detourStartX) * (currentX - detourStartX);
+    float newY = (currentY - detourStartY) * (currentY - detourStartY);
+    
 }
 
 //pio run --target upload
