@@ -426,7 +426,11 @@ bool waypointReached()
 }
 
 MotorState waypointDirection() 
-
+{
+    if (headingError() > HEADING_TOLERANCE) { return MotorState::LEFT;}
+    else if (headingError() < -HEADING_TOLERANCE) { return MotorState::RIGHT;}
+    else { return MotorState::FORWARD; }
+}
 
 //pio run --target upload
 //pio device monitor --baud 9600
