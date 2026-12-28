@@ -101,9 +101,17 @@ void loop() {
     {
         case NavigationState::EXPLORING:
         {
+        if (waypointReached()) 
+        { 
+            stop();
+            navigationState = NavigationState::ARRIVED;
+            break;
+        }    
+
         float distance = getDistance();
         Serial.print("Front distance: ");
         Serial.println(distance);
+
         if (distance < 0)
         {
             stop();
@@ -113,15 +121,18 @@ void loop() {
         }
         if (distance > CLEARANCE) 
         { 
-            setMovement(MotorState::FORWARD, 155); 
-            forwardElapsedTime = millis() - forwardStartTime;
-            if (forwardElapsedTime >= RECOVERY_RESET_MS)
-            { recoveryAttempts = 0;}
-            if (forwardElapsedTime >= MAX_FORWARD_DURATION_MS)
-            { 
+            if (waypointDirection() == MotorState::FORWARD)
+            {
+                setMovement(MotorState::FORWARD, 155); 
+                forwardElapsedTime = millis() - forwardStartTime;
+                if (forwardElapsedTime >= RECOVERY_RESET_MS)
+                { recoveryAttempts = 0;}
+            } else { 
+                setMovement(waypointDirection(), 150); 
+                delay(20);
                 stop();
-                navigationState = NavigationState::UNSTUCK;
-            }
+            }    
+            
         }
         else {
             stop();
