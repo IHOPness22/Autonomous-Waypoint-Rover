@@ -62,7 +62,8 @@ enum class NavigationState
     RECOVERING,
     ESCAPING,
     UNSTUCK,
-    FAULT
+    FAULT.
+    ARRIVED
 };
 
 MotorState currentState = MotorState::STOP;
@@ -215,6 +216,19 @@ void loop() {
             }
             break;
         }
+
+        case NavigationState::ARRIVED:
+        {
+            static bool arrived = false;
+            if (!arrived) {
+                Serial.print("We have arrived to the destination!");
+                arrived = true;
+            }
+            stop();
+            break;
+        }
+
+
 
         default:
         stop();
