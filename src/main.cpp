@@ -31,16 +31,16 @@ unsigned long forwardElapsedTime = 0;
 float currentX = 0;
 float currentY = 0;
 float currentHeading = 0;
-float targetX = 100;
-float targetY = 60;
+float targetX = 400;
+float targetY = 100;
 
 unsigned long movementStartTime = 0;
 
 //still need to calibrate these measurements
-constexpr float FORWARD_VELOCITY = 30.0f;
-constexpr float BACKWARD_VELOCITY = 30.0f;
-constexpr float LEFT_ANGULAR_VELOCITY = 180.0f;
-constexpr float RIGHT_ANGULAR_VELOCITY = 180.0f;
+constexpr float FORWARD_VELOCITY = 32.72f;
+constexpr float BACKWARD_VELOCITY = 32.89f;
+constexpr float LEFT_ANGULAR_VELOCITY = 60.0f;
+constexpr float RIGHT_ANGULAR_VELOCITY = 60.0f;
 
 constexpr float WAYPOINT_TOLERANCE = 10.0f;
 constexpr float HEADING_TOLERANCE = 5.0f;
@@ -145,7 +145,7 @@ void loop() {
                 { recoveryAttempts = 0;}
             } else { 
                 setMovement(waypointDirection(), 150); 
-                delay(20);
+                delay(100);
                 stop();
             }    
             
