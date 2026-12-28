@@ -91,7 +91,8 @@ void setup() {
 }
 
 void loop() {
-    
+    updateOdometry();
+
     switch (navigationState)
     {
         case NavigationState::EXPLORING:
@@ -229,6 +230,7 @@ int validateSpeed(int speed)
 
 void stop()
 {
+    updateOdometry();
     analogWrite(ENA, 0);
     analogWrite(ENB, 0);
     digitalWrite(IN1, LOW);
