@@ -66,7 +66,7 @@ enum class NavigationState
     RECOVERING,
     ESCAPING,
     UNSTUCK,
-    FAULT.
+    FAULT,
     ARRIVED,
     DETOURING
 };
@@ -80,6 +80,16 @@ int validateSpeed(int speed);
 void setMovement(MotorState state, int speed);
 float getDistance();
 MotorState scanSurroundings();
+float distanceToWaypoint();
+float headingToWaypoint();
+float headingError();
+void updatePosition(float displacement);
+void updateHeading(float rotation);
+void updateOdometry();
+bool waypointReached();
+MotorState waypointDirection();
+float distancefromDetourStart();
+void startDetour();
 
 void setup() {
     Serial.begin(9600);
@@ -114,6 +124,7 @@ void loop() {
         }    
 
         float distance = getDistance();
+        updateOdometry();
         Serial.print("Front distance: ");
         Serial.println(distance);
 
@@ -155,13 +166,13 @@ void loop() {
             if (decision == MotorState::BACKWARD) 
             { navigationState = NavigationState::RECOVERING; }
             else if (decision == MotorState::FORWARD)
-            { navigationState = NavigationState::EXPLORING; }
+            { startDetour(); }
             else if (decision == MotorState::LEFT || decision == MotorState::RIGHT)
             { 
             setMovement(decision, 150);
             delay(TURN_DURATION_MS);
             stop();
-            navigationState = NavigationState::EXPLORING;
+            startDetour();
             }
             else { navigationState = NavigationState::AVOIDING; }
             break;
@@ -199,7 +210,7 @@ void loop() {
             { 
                 escapeAttempts = 0;
                 recoveryAttempts = 0;
-                navigationState = NavigationState::EXPLORING;
+                startDetour();
             }
             else {
             escapeAttempts++;
@@ -244,6 +255,43 @@ void loop() {
             break;
         }
 
+        case NavigationState::DETOURING:
+        {
+            if (waypointReached()) 
+            {
+                stop();
+                navigationState = NavigationState::ARRIVED;
+                break;
+            }
+            if (distancefromDetourStart() >= DETOUR_DISTANCE)
+            {
+                stop();
+                navigationState = NavigationState::EXPLORING;
+                break;
+            }
+            float distance = getDistance();
+            updateOdometry();
+            if (distance < 0)
+            {
+                stop();
+                Serial.println("No echo - retrying");
+                delay(100);
+                return;
+            }
+            if (distance > CLEARANCE) 
+            { 
+            setMovement(MotorState::FORWARD, 155); 
+            forwardElapsedTime = millis() - forwardStartTime;
+            if (forwardElapsedTime >= RECOVERY_RESET_MS)
+            { recoveryAttempts = 0; }
+            }
+            else {
+            stop();
+            navigationState = NavigationState::AVOIDING;
+            }
+
+            break;
+        }
 
 
         default:
@@ -399,7 +447,7 @@ MotorState scanSurroundings()
 //waypoint navigation functions
 float distanceToWaypoint()
 {
-    float distanceX = (targetX - currentX) * (tergetX - currentX);
+    float distanceX = (targetX - currentX) * (targetX - currentX);
     float distanceY = (targetY - currentY) * (targetY - currentY);
     return sqrtf(distanceX+distanceY);
 }
@@ -466,7 +514,15 @@ float distancefromDetourStart()
 {
     float newX = (currentX - detourStartX) * (currentX - detourStartX);
     float newY = (currentY - detourStartY) * (currentY - detourStartY);
-    
+    return sqrtf(newX + newY);
+}
+
+
+void startDetour()
+{
+    detourStartX = currentX;
+    detourStartY = currentY;
+    navigationState = NavigationState::DETOURING;
 }
 
 //pio run --target upload
