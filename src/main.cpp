@@ -31,8 +31,8 @@ unsigned long forwardElapsedTime = 0;
 float currentX = 0;
 float currentY = 0;
 float currentHeading = 0;
-float targetX = 400;
-float targetY = 100;
+float targetX = 200.0f;
+float targetY = 0;
 
 unsigned long movementStartTime = 0;
 
@@ -135,7 +135,7 @@ void loop() {
             delay(100);
             return;
         }
-        if (distance > CLEARANCE) 
+        if (distance > CLEARANCE || distance < 0) 
         { 
             if (waypointDirection() == MotorState::FORWARD)
             {
@@ -144,8 +144,18 @@ void loop() {
                 if (forwardElapsedTime >= RECOVERY_RESET_MS)
                 { recoveryAttempts = 0;}
             } else { 
-                setMovement(waypointDirection(), 150); 
-                delay(100);
+                float error = headingError();
+                 MotorState direction = waypointDirection();
+
+                float angularVelocity = 
+                    (direction == MotorState::LEFT)
+                    ? LEFT_ANGULAR_VELOCITY : RIGHT_ANGULAR_VELOCITY;
+
+                unsigned long turnTime = 
+                    (unsigned long)((fabsf(error) / angularVelocity) * 1000.0f);
+
+                setMovement(direction, 150);
+                delay(turnTime);
                 stop();
             }    
             
@@ -278,7 +288,7 @@ void loop() {
                 delay(100);
                 return;
             }
-            if (distance > CLEARANCE) 
+            if (distance > CLEARANCE || distance < 0) 
             { 
             setMovement(MotorState::FORWARD, 155); 
             forwardElapsedTime = millis() - forwardStartTime;
