@@ -11,6 +11,7 @@
 #define SERVO_PIN 9 // Servo output
 #define ECHO_PIN 2 //Ultrasonic input
 #define TRIGGER_PIN 10 //Ultrasonic output
+#define BUZZER_PIN 4
 
 constexpr float CLEARANCE = 30.0f; //centimeters
 constexpr unsigned long ECHO_TIMEOUT_US = 25000UL; //microseconds
@@ -31,8 +32,8 @@ unsigned long forwardElapsedTime = 0;
 float currentX = 0;
 float currentY = 0;
 float currentHeading = 0;
-float targetX = 200.0f;
-float targetY = 0;
+float targetX = 400.0f;
+float targetY = -20;
 
 unsigned long movementStartTime = 0;
 
@@ -102,6 +103,7 @@ void setup() {
     pinMode(SERVO_PIN, OUTPUT);
     pinMode(ECHO_PIN, INPUT);
     pinMode(TRIGGER_PIN, OUTPUT);
+    pinMode(BUZZER_PIN, OUTPUT);
     digitalWrite(TRIGGER_PIN, LOW);
     scanner.attach(SERVO_PIN);
     scanner.write(90);
@@ -128,13 +130,13 @@ void loop() {
         Serial.print("Front distance: ");
         Serial.println(distance);
 
-        if (distance < 0)
+        /*if (distance < 0)
         {
             stop();
             Serial.println("No echo - retrying");
             delay(100);
             return;
-        }
+        } */
         if (distance > CLEARANCE || distance < 0) 
         { 
             if (waypointDirection() == MotorState::FORWARD)
@@ -281,13 +283,13 @@ void loop() {
             }
             float distance = getDistance();
             updateOdometry();
-            if (distance < 0)
+            /*if (distance < 0)
             {
                 stop();
                 Serial.println("No echo - retrying");
                 delay(100);
                 return;
-            }
+            } */
             if (distance > CLEARANCE || distance < 0) 
             { 
             setMovement(MotorState::FORWARD, 155); 
@@ -533,6 +535,18 @@ void startDetour()
     detourStartX = currentX;
     detourStartY = currentY;
     navigationState = NavigationState::DETOURING;
+}
+
+
+void arrivalSound()
+{
+    tone(BUZZER_PIN, 1000);
+    delay(150);
+
+    tone(BUZZER_PIN, 1500);
+    delay(200);
+
+    noTone(BUZZER_PIN);
 }
 
 //pio run --target upload
